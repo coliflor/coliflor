@@ -7,10 +7,14 @@
   (make-directory "~/.config/emacs/plugins/"))
 (add-to-list 'load-path (expand-file-name "~/.config/emacs/plugins"))
 
-;; Removes *scratch* from buffer after the mode has been set.
+;; Removes *scratch* after another buffer has its major mode set, but
+;; never while *scratch* itself is being initialized (e.g. by close-all-buffers).
 (defun remove-scratch-buffer ()
-  (when (get-buffer "*scratch*")
-    (kill-buffer "*scratch*")))
+  (let ((scratch (get-buffer "*scratch*")))
+    (when (and scratch
+               (not (eq (current-buffer) scratch))
+               (buffer-live-p scratch))
+      (kill-buffer scratch))))
 (add-hook 'after-change-major-mode-hook 'remove-scratch-buffer)
 
 ;; Removes *Completions* from buffer after you've opened a file.
@@ -283,8 +287,22 @@
 
 ;; close all buffers
 (defun close-all-buffers ()
+  "Kill all buffers, leaving a fresh scratch buffer with the tab line."
   (interactive)
-  (mapc 'kill-buffer (buffer-list)))
+  ;; Create/keep the fallback buffer before killing so the tab line never
+  ;; ends up on a hidden internal buffer (where tab-line-mode is suppressed).
+  (let ((scratch (get-buffer-create "*scratch*")))
+    (dolist (buf (buffer-list))
+      (when (and (buffer-live-p buf)
+                 (not (eq buf scratch))
+                 (not (string-prefix-p " " (buffer-name buf))))
+        (ignore-errors (kill-buffer buf))))
+    (switch-to-buffer scratch)
+    (with-current-buffer scratch
+      (unless (derived-mode-p 'lisp-interaction-mode)
+        (lisp-interaction-mode))
+      (tab-line-mode 1))
+    (force-mode-line-update t)))
 
 (use-package time
 	:config
