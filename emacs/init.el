@@ -313,6 +313,8 @@
 (use-package tab-line
 	:ensure nil
 	:config
+	;; Closing a tab kills its buffer (default is bury-buffer).
+	(setq tab-line-close-tab-function 'kill-buffer)
 	;; Show buffer tabs in every window.
 	(global-tab-line-mode 1))
 
