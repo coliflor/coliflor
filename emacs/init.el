@@ -36,9 +36,13 @@
 ;; Left Option = none (left free for typing special/accented characters)
 (setq ns-left-option-modifier 'none)
 (setq mac-left-option-modifier 'none)
-;; Command = none (left free for normal macOS shortcuts)
+;; Left Command = none (left free for normal macOS shortcuts)
+;; Right Command = Super (`s-`), home of the undo/cut/copy/paste binds below.
+;; On Linux both Super keys report as `s-`; there is no left/right split.
 (setq ns-command-modifier 'none)
 (setq mac-command-modifier 'none)
+(setq ns-right-command-modifier 'super)
+(setq mac-right-command-modifier 'super)
 
 ;;; Set packages to install
 ;; Package configs
@@ -797,6 +801,17 @@ This command does not push text to `kill-ring'."
 	 "<C-mouse-4>"      'font-big
 	 "<S-mouse-5>"      'text-scale-decrease
 	 "<S-mouse-4>"      'text-scale-increase)
+
+	;; ── Right Command (s-) clipboard / undo shortcuts ─────────────────────
+	(general-define-key
+	 :states '(normal insert visual emacs motion)
+	 :keymaps 'override
+	 "s-z"              'undo
+	 "s-x"              'clipboard-kill-region
+	 "s-c"              'clipboard-kill-ring-save
+	 "s-v"              'clipboard-yank
+	 "s-<"              'undo-redo
+	 "s-Z"              'undo-redo)
 
 	;; ── Misc direct binds that don't conflict with defaults ───────────────
 	(general-define-key
