@@ -803,6 +803,8 @@ This command does not push text to `kill-ring'."
 	 "<S-mouse-4>"      'text-scale-increase)
 
 	;; ── Right Command (s-) clipboard / undo shortcuts ─────────────────────
+	;; macOS: right Command reports as Super (`s-`). On Linux the
+	;; Command-position key reports as C-, so CUA mode handles it below.
 	(general-define-key
 	 :states '(normal insert visual emacs motion)
 	 :keymaps 'override
@@ -820,6 +822,11 @@ This command does not push text to `kill-ring'."
 	;; ── Magit ──────────────────────────────────────────────────────────────
 	(general-define-key
 	 "C-x g"            'magit-status))
+
+;; Linux: the keyboard's Command-position key reports as C- rather than s-,
+;; so use built-in CUA mode for C-z/C-x/C-c/C-v while keeping Emacs prefixes.
+(when (eq system-type 'gnu/linux)
+  (cua-mode 1))
 
 
 (defalias 'select-all 'mark-whole-buffer)
